@@ -106,8 +106,8 @@ export function RequestDialog({ room, option, currency, taxRate, onClose }: { ro
           <Input name="firstName" label="Nombre" autoComplete="given-name" error={errors.firstName} autoFocus />
           <Input name="lastName" label="Apellidos" autoComplete="family-name" error={errors.lastName} />
           <Input name="email" label="Correo" type="email" autoComplete="email" error={errors.email} className="sm:col-span-2" />
-          <Input name="phone" label="Teléfono (opcional)" type="tel" autoComplete="tel" error={errors.phone} />
-          <Input name="eta" label="Hora estimada de llegada (opcional)" type="time" error={errors.eta} />
+          <Input name="phone" label="Teléfono (opcional)" type="tel" autoComplete="tel" error={errors.phone} className="sm:self-end" />
+          <Input name="eta" label="Hora estimada de llegada (opcional)" type="time" error={errors.eta} className="sm:self-end" />
           <label className="block sm:col-span-2">
             <span className="field-label">Comentarios (opcional)</span>
             <textarea name="notes" rows={3} maxLength={1000} className="field-input mt-1.5 h-auto py-2" />
