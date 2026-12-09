@@ -29,6 +29,7 @@ const config: NextConfig = {
           "img-src 'self' data: https:",
           "font-src 'self'",
           "connect-src 'self'",
+          "frame-src https://maps.google.com https://www.google.com",
           "frame-ancestors 'none'",
           "base-uri 'self'",
           "form-action 'self'",

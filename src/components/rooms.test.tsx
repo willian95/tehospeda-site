@@ -31,4 +31,12 @@ describe('habitaciones', () => {
     expect(screen.getByText('Sin disponibilidad en esas fechas')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Solicitar' })).toBeNull();
   });
+  it('muestra equivalencias y fuente, o informa si no hay tasa', () => {
+    const { rerender } = render(<Rooms rooms={[room]} currency="USD" taxRate="16" showVesPrices vesRate={{ rate: '40', source: 'manual', updatedAt: null }} />);
+    expect(screen.getByText(/tasa manual/)).toBeTruthy();
+    expect(screen.getByText(/1\.800,00/)).toBeTruthy();
+    rerender(<Rooms rooms={[room]} currency="USD" taxRate="16" showVesPrices vesRate={null} />);
+    expect(screen.getByText(/no está disponible/)).toBeTruthy();
+    expect(screen.queryByText(/1\.800,00/)).toBeNull();
+  });
 });

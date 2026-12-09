@@ -10,7 +10,7 @@ const links = [
   ['#contacto', 'Contacto'],
 ] as const;
 
-/** Cabecera transparente sobre la foto; se vuelve blanca y fija al desplazarse. */
+/** Cabecera clara y fija, con navegación compacta en móvil. */
 export function Header({ name, demo }: { name: string; demo: boolean }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
@@ -23,7 +23,7 @@ export function Header({ name, demo }: { name: string; demo: boolean }) {
   const light = solid || open;
 
   return (
-    <header className={`fixed inset-x-0 z-40 transition-colors duration-200 ${demo ? 'top-9' : 'top-0'} ${light ? 'bg-white text-night shadow-[0_1px_0_var(--color-line)]' : 'bg-transparent text-white'}`}>
+    <header className={`fixed inset-x-0 z-40 bg-white text-night shadow-[0_1px_0_var(--color-line)] transition-shadow duration-200 ${demo ? 'top-9' : 'top-0'} ${light ? 'shadow-[0_1px_0_var(--color-line)]' : ''}`}>
       <div className="container-page flex h-16 items-center justify-between gap-6 sm:h-20">
         <a href="#" className="font-display text-2xl leading-none sm:text-[1.75rem]">{name}</a>
         <nav aria-label="Secciones" className="hidden items-center gap-8 lg:flex">

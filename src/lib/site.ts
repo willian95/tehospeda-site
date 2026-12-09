@@ -39,6 +39,8 @@ export interface Site {
   nearby: { name: string; detail: string }[];
   photos: SitePhoto[];
   hotel: { name: string; currency: string; taxRate: string; checkInTime: string; checkOutTime: string; timezone: string; businessDate: string };
+  showVesPrices?: boolean;
+  vesRate?: { rate: string; source: string; updatedAt: string | null } | null;
   rooms: SiteRoom[];
 }
 

@@ -3,7 +3,7 @@
 import { BedDouble, Check, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { SiteRoom } from '@/lib/site';
-import { money, shortDate, withTax } from '@/lib/format';
+import { money, shortDate, vesEquivalent, withTax } from '@/lib/format';
 import { useBooking, type Option } from './booking';
 import { RequestDialog } from './request-dialog';
 
@@ -11,7 +11,7 @@ import { RequestDialog } from './request-dialog';
  * Fichas de habitación con la misma rejilla: nombre, camas, capacidad, descripción y precio.
  * Tras buscar fechas, cada ficha muestra si queda sitio y el total de la estancia.
  */
-export function Rooms({ rooms, currency, taxRate }: { rooms: SiteRoom[]; currency: string; taxRate: string }) {
+export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { rooms: SiteRoom[]; currency: string; taxRate: string; showVesPrices?: boolean; vesRate?: { rate: string; source: string; updatedAt: string | null } | null }) {
   const { results, status } = useBooking();
   const [selected, setSelected] = useState<{ room: SiteRoom; option: Option } | null>(null);
   const byId = new Map(results?.options.map((o) => [o.roomTypeId, o]));
@@ -25,6 +25,7 @@ export function Rooms({ rooms, currency, taxRate }: { rooms: SiteRoom[]; currenc
           {!anyAvailable && ' · No quedan habitaciones para estas fechas. Prueba con otras.'}
         </p>
       )}
+      {showVesPrices && currency === 'USD' && <p className="mb-4 text-sm text-muted">{vesRate ? `Equivalencias informativas en bolívares · ${vesRate.source === 'manual' ? 'tasa manual' : 'BCV vía DolarAPI'} · 1 USD = ${vesEquivalent('1', vesRate.rate)}${vesRate.updatedAt ? ` · ${shortDate(vesRate.updatedAt.slice(0, 10))}` : ''}` : 'La equivalencia en bolívares no está disponible en este momento.'}</p>}
       <ul className={`grid gap-6 md:grid-cols-2 lg:grid-cols-3 ${status === 'loading' ? 'opacity-60' : ''}`}>
         {rooms.map((room) => {
           const option = byId.get(room.id);
@@ -50,6 +51,7 @@ export function Rooms({ rooms, currency, taxRate }: { rooms: SiteRoom[]; currenc
                       option.available ? (
                         <div>
                           <p className="text-2xl font-semibold text-night">{money(withTax(option.total, taxRate), currency, 2)}</p>
+                          {vesRate && <p className="text-sm text-muted">≈ {vesEquivalent(withTax(option.total, taxRate).toFixed(2), vesRate.rate)}</p>}
                           <p className="text-sm text-muted">{option.nights} {option.nights === 1 ? 'noche' : 'noches'} · impuestos incluidos</p>
                           <p className="text-sm whitespace-nowrap text-muted">{money(option.total, currency, 2)} + IVA {Number(taxRate)}&nbsp;%</p>
                         </div>
@@ -63,6 +65,7 @@ export function Rooms({ rooms, currency, taxRate }: { rooms: SiteRoom[]; currenc
                     <div>
                       <p className="text-sm text-muted">Desde, por noche</p>
                       <p className="text-2xl font-semibold whitespace-nowrap text-night">{money(room.baseRate, currency)} <span className="text-base font-normal text-muted">+ IVA {Number(taxRate)}&nbsp;%</span></p>
+                      {vesRate && <p className="text-sm text-muted">≈ {vesEquivalent(room.baseRate, vesRate.rate)} + IVA</p>}
                     </div>
                   )}
                   {bookable ? (
@@ -76,7 +79,7 @@ export function Rooms({ rooms, currency, taxRate }: { rooms: SiteRoom[]; currenc
           );
         })}
       </ul>
-      {selected && <RequestDialog room={selected.room} option={selected.option} currency={currency} taxRate={taxRate} onClose={() => setSelected(null)} />}
+      {selected && <RequestDialog room={selected.room} option={selected.option} currency={currency} taxRate={taxRate} vesRate={vesRate} onClose={() => setSelected(null)} />}
     </>
   );
 }

@@ -3,13 +3,13 @@
 import { CheckCircle2, Loader2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { SiteRoom } from '@/lib/site';
-import { money, shortDate, withTax } from '@/lib/format';
+import { money, shortDate, vesEquivalent, withTax } from '@/lib/format';
 import { useBooking, type Option } from './booking';
 
 type Errors = Partial<Record<'firstName' | 'lastName' | 'email' | 'phone' | 'eta' | 'form', string>>;
 
 /** Formulario de solicitud con las fechas ya puestas. El hotel la confirma desde su ERP. */
-export function RequestDialog({ room, option, currency, taxRate, onClose }: { room: SiteRoom; option: Option; currency: string; taxRate: string; onClose: () => void }) {
+export function RequestDialog({ room, option, currency, taxRate, vesRate, onClose }: { room: SiteRoom; option: Option; currency: string; taxRate: string; vesRate?: { rate: string } | null; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { slug, results } = useBooking();
   const search = results!.for;
@@ -119,7 +119,7 @@ export function RequestDialog({ room, option, currency, taxRate, onClose }: { ro
               Total con impuestos
               <span className="block text-xs whitespace-nowrap">{money(option.total, currency, 2)} + IVA {Number(taxRate)}&nbsp;%</span>
             </span>
-            <span className="text-2xl font-semibold text-night">{money(withTax(option.total, taxRate), currency, 2)}</span>
+            <span className="text-right text-2xl font-semibold text-night">{money(withTax(option.total, taxRate), currency, 2)}{vesRate && <span className="block text-sm font-normal text-muted">≈ {vesEquivalent(withTax(option.total, taxRate).toFixed(2), vesRate.rate)}</span>}</span>
           </div>
           {errors.form && <p role="alert" className="text-sm text-danger sm:col-span-2">{errors.form}</p>}
           <button type="submit" className="btn btn-primary sm:col-span-2" disabled={sending}>

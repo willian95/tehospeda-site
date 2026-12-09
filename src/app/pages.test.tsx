@@ -32,4 +32,16 @@ describe('páginas públicas', () => {
     await expect(HotelPage({ params })).rejects.toThrow('NOT_FOUND');
     expect(await generateMetadata({ params })).toEqual({ title: 'Sitio no encontrado' });
   });
+  it('muestra Islamar sin los rótulos de demostración ni créditos de autor', async () => {
+    getSite.mockResolvedValue({ ...site, slug: 'islamar', address: 'Calle Comercio', city: 'Punto Fijo', photos: [{ url: 'https://images.unsplash.com/photo-test', alt: 'Costa de Paraguaná', credit: 'Autor de Unsplash', license: 'Unsplash License' }], hotel: { ...site.hotel, name: 'Islamar Suites Hotel' } });
+    render(await HotelPage({ params: Promise.resolve({ slug: 'islamar' }) }));
+    expect(screen.queryByText(/Sitio de demostración:/)).toBeNull();
+    expect(screen.queryByText(/Foto: Autor de Unsplash/)).toBeNull();
+    const link = screen.getByRole('link', { name: 'Ver en Google Maps' });
+    expect(link.getAttribute('href')).toContain('google.com/maps');
+    expect(decodeURIComponent(link.getAttribute('href')!)).toContain('Calle Comercio');
+    const map = screen.getByTitle('Mapa de Islamar Suites Hotel');
+    expect(map.getAttribute('src')).toContain('maps.google.com/maps?');
+    expect(decodeURIComponent(map.getAttribute('src')!)).toContain('Calle Comercio');
+  });
 });
