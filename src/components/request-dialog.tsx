@@ -116,8 +116,8 @@ export function RequestDialog({ room, option, currency, taxRate, vesRate, onClos
           <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] size-px opacity-0" />
           <div className="flex items-baseline justify-between gap-4 border-t border-line pt-4 sm:col-span-2">
             <span className="text-muted">
-              Total con impuestos
-              <span className="block text-xs whitespace-nowrap">{money(option.total, currency, 2)} + IVA {Number(taxRate)}&nbsp;%</span>
+              {Number(taxRate) > 0 ? 'Total con impuestos' : 'Total'}
+              {Number(taxRate) > 0 && <span className="block text-xs whitespace-nowrap">{money(option.total, currency, 2)} + IVA {Number(taxRate)}&nbsp;%</span>}
             </span>
             <span className="text-right text-2xl font-semibold text-night">{money(withTax(option.total, taxRate), currency, 2)}{vesRate && <span className="block text-sm font-normal text-muted">≈ {vesEquivalent(withTax(option.total, taxRate).toFixed(2), vesRate.rate)}</span>}</span>
           </div>

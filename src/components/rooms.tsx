@@ -25,7 +25,7 @@ export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { ro
           {!anyAvailable && ' · No quedan habitaciones para estas fechas. Prueba con otras.'}
         </p>
       )}
-      {showVesPrices && currency === 'USD' && <p className="mb-4 text-sm text-muted">{vesRate ? `Equivalencias informativas en bolívares · ${vesRate.source === 'manual' ? 'tasa manual' : 'BCV vía DolarAPI'} · 1 USD = ${vesEquivalent('1', vesRate.rate)}${vesRate.updatedAt ? ` · ${shortDate(vesRate.updatedAt.slice(0, 10))}` : ''}` : 'La equivalencia en bolívares no está disponible en este momento.'}</p>}
+      {showVesPrices && (currency === 'USD' || currency === 'EUR') && <p className="mb-4 text-sm text-muted">{vesRate ? `Equivalencias informativas en bolívares · ${vesRate.source === 'manual' ? 'tasa manual' : 'BCV vía DolarAPI'} · 1 ${currency} = ${vesEquivalent('1', vesRate.rate)}${vesRate.updatedAt ? ` · ${shortDate(vesRate.updatedAt.slice(0, 10))}` : ''}` : 'La equivalencia en bolívares no está disponible en este momento.'}</p>}
       <ul className={`grid gap-6 md:grid-cols-2 lg:grid-cols-3 ${status === 'loading' ? 'opacity-60' : ''}`}>
         {rooms.map((room) => {
           const option = byId.get(room.id);
@@ -52,8 +52,8 @@ export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { ro
                         <div>
                           <p className="text-2xl font-semibold text-night">{money(withTax(option.total, taxRate), currency, 2)}</p>
                           {vesRate && <p className="text-sm text-muted">≈ {vesEquivalent(withTax(option.total, taxRate).toFixed(2), vesRate.rate)}</p>}
-                          <p className="text-sm text-muted">{option.nights} {option.nights === 1 ? 'noche' : 'noches'} · impuestos incluidos</p>
-                          <p className="text-sm whitespace-nowrap text-muted">{money(option.total, currency, 2)} + IVA {Number(taxRate)}&nbsp;%</p>
+                          <p className="text-sm text-muted">{option.nights} {option.nights === 1 ? 'noche' : 'noches'}{Number(taxRate) > 0 && ' · impuestos incluidos'}</p>
+                          {Number(taxRate) > 0 && <p className="text-sm whitespace-nowrap text-muted">{money(option.total, currency, 2)} + IVA {Number(taxRate)}&nbsp;%</p>}
                         </div>
                       ) : (
                         <p className="text-sm font-medium text-danger">Sin disponibilidad en esas fechas</p>
@@ -64,8 +64,8 @@ export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { ro
                   ) : (
                     <div>
                       <p className="text-sm text-muted">Desde, por noche</p>
-                      <p className="text-2xl font-semibold whitespace-nowrap text-night">{money(room.baseRate, currency)} <span className="text-base font-normal text-muted">+ IVA {Number(taxRate)}&nbsp;%</span></p>
-                      {vesRate && <p className="text-sm text-muted">≈ {vesEquivalent(room.baseRate, vesRate.rate)} + IVA</p>}
+                      <p className="text-2xl font-semibold whitespace-nowrap text-night">{money(room.baseRate, currency)} {Number(taxRate) > 0 && <span className="text-base font-normal text-muted">+ IVA {Number(taxRate)}&nbsp;%</span>}</p>
+                      {vesRate && <p className="text-sm text-muted">≈ {vesEquivalent(room.baseRate, vesRate.rate)}{Number(taxRate) > 0 && ' + IVA'}</p>}
                     </div>
                   )}
                   {bookable ? (

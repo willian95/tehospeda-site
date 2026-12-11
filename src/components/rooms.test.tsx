@@ -11,6 +11,14 @@ const search = { arrival: '2030-06-10', departure: '2030-06-12', adults: 2, chil
 afterEach(() => { cleanup(); state.value = { results: null, status: 'idle' }; });
 
 describe('habitaciones', () => {
+  it('oculta el IVA a tasa cero tanto en tarifa inicial como en resultados', () => {
+    const { rerender } = render(<Rooms rooms={[room]} currency="USD" taxRate="0.00" vesRate={{ rate: '40', source: 'manual', updatedAt: null }} />);
+    expect(screen.queryByText(/IVA|impuestos/i)).toBeNull();
+    state.value.results = { for: search, options: [option] };
+    rerender(<Rooms rooms={[room]} currency="USD" taxRate="0.00" />);
+    expect(screen.queryByText(/IVA|impuestos/i)).toBeNull();
+    expect(screen.getByText(/90,00/)).toBeTruthy();
+  });
   it('muestra tarifa inicial y enlace para elegir fechas', () => {
     render(<><Rooms rooms={[room]} currency="USD" taxRate="16" /><ul><Amenity label="Wifi" /></ul></>);
     expect(screen.getByText('Desde, por noche')).toBeTruthy();
@@ -38,5 +46,9 @@ describe('habitaciones', () => {
     rerender(<Rooms rooms={[room]} currency="USD" taxRate="16" showVesPrices vesRate={null} />);
     expect(screen.getByText(/no está disponible/)).toBeTruthy();
     expect(screen.queryByText(/1\.800,00/)).toBeNull();
+  });
+  it('identifica la moneda EUR en la equivalencia', () => {
+    render(<Rooms rooms={[room]} currency="EUR" taxRate="0" showVesPrices vesRate={{ rate: '50', source: 'BCV via DolarAPI', updatedAt: null }} />);
+    expect(screen.getByText(/1 EUR = Bs\. 50,00/)).toBeTruthy();
   });
 });

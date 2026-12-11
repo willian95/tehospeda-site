@@ -10,6 +10,11 @@ beforeEach(() => { HTMLDialogElement.prototype.showModal = function () { this.op
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 describe('solicitud de reserva', () => {
+  it('muestra el total sin IVA cuando la tasa es cero', () => {
+    render(<RequestDialog room={room} option={option} currency="USD" taxRate="0" onClose={() => {}} />);
+    expect(screen.queryByText(/IVA|impuestos/i)).toBeNull();
+    expect(screen.getByText('Total')).toBeTruthy();
+  });
   it('valida los datos requeridos antes de enviar', async () => {
     const fetch = vi.fn();
     vi.stubGlobal('fetch', fetch);
