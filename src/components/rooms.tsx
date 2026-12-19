@@ -2,7 +2,7 @@
 
 import { BedDouble, Check, Users } from 'lucide-react';
 import { useState } from 'react';
-import type { SiteRoom } from '@/lib/site';
+import type { Site, SiteRoom } from '@/lib/site';
 import { money, shortDate, vesEquivalent, withTax } from '@/lib/format';
 import { useBooking, type Option } from './booking';
 import { RequestDialog } from './request-dialog';
@@ -11,11 +11,15 @@ import { RequestDialog } from './request-dialog';
  * Fichas de habitación con la misma rejilla: nombre, camas, capacidad, descripción y precio.
  * Tras buscar fechas, cada ficha muestra si queda sitio y el total de la estancia.
  */
-export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { rooms: SiteRoom[]; currency: string; taxRate: string; showVesPrices?: boolean; vesRate?: { rate: string; source: string; updatedAt: string | null } | null }) {
+export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { rooms: SiteRoom[]; currency: string; taxRate: string; showVesPrices?: boolean; vesRate?: Site['vesRate'] }) {
   const { results, status } = useBooking();
   const [selected, setSelected] = useState<{ room: SiteRoom; option: Option } | null>(null);
   const byId = new Map(results?.options.map((o) => [o.roomTypeId, o]));
   const anyAvailable = results?.options.some((o) => o.available && o.fits);
+  const rateSource = vesRate?.source === 'manual' ? 'tasa manual' : vesRate?.source.replace(' via ', ' vía ');
+  const rateDate = vesRate?.effectiveDate
+    ? ` · Fecha valor ${shortDate(vesRate.effectiveDate)}`
+    : vesRate?.updatedAt ? ` · ${shortDate(vesRate.updatedAt.slice(0, 10))}` : '';
 
   return (
     <>
@@ -25,7 +29,7 @@ export function Rooms({ rooms, currency, taxRate, showVesPrices, vesRate }: { ro
           {!anyAvailable && ' · No quedan habitaciones para estas fechas. Prueba con otras.'}
         </p>
       )}
-      {showVesPrices && (currency === 'USD' || currency === 'EUR') && <p className="mb-4 text-sm text-muted">{vesRate ? `Equivalencias informativas en bolívares · ${vesRate.source === 'manual' ? 'tasa manual' : 'BCV vía DolarAPI'} · 1 ${currency} = ${vesEquivalent('1', vesRate.rate)}${vesRate.updatedAt ? ` · ${shortDate(vesRate.updatedAt.slice(0, 10))}` : ''}` : 'La equivalencia en bolívares no está disponible en este momento.'}</p>}
+      {showVesPrices && (currency === 'USD' || currency === 'EUR') && <p className="mb-4 text-sm text-muted">{vesRate ? `Equivalencias informativas en bolívares · ${rateSource} · 1 ${currency} = ${vesEquivalent('1', vesRate.rate)}${rateDate}` : 'La equivalencia en bolívares no está disponible en este momento.'}</p>}
       <ul className={`grid gap-6 md:grid-cols-2 lg:grid-cols-3 ${status === 'loading' ? 'opacity-60' : ''}`}>
         {rooms.map((room) => {
           const option = byId.get(room.id);

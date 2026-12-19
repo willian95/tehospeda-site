@@ -40,7 +40,7 @@ export interface Site {
   photos: SitePhoto[];
   hotel: { name: string; currency: string; taxRate: string; checkInTime: string; checkOutTime: string; timezone: string; businessDate: string };
   showVesPrices?: boolean;
-  vesRate?: { rate: string; source: string; updatedAt: string | null } | null;
+  vesRate?: { rate: string; source: string; updatedAt: string | null; effectiveDate?: string } | null;
   rooms: SiteRoom[];
 }
 

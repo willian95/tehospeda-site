@@ -48,7 +48,7 @@ describe('habitaciones', () => {
     expect(screen.queryByText(/1\.800,00/)).toBeNull();
   });
   it('identifica la moneda EUR en la equivalencia', () => {
-    render(<Rooms rooms={[room]} currency="EUR" taxRate="0" showVesPrices vesRate={{ rate: '50', source: 'BCV via DolarAPI', updatedAt: null }} />);
-    expect(screen.getByText(/1 EUR = Bs\. 50,00/)).toBeTruthy();
+    render(<Rooms rooms={[room]} currency="EUR" taxRate="0" showVesPrices vesRate={{ rate: '50', source: 'BCV via DolarVZLA', updatedAt: null, effectiveDate: '2026-12-15' }} />);
+    expect(screen.getByText(/BCV vía DolarVZLA · 1 EUR = Bs\. 50,00 · Fecha valor/)).toBeTruthy();
   });
 });
